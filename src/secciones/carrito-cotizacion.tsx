@@ -355,6 +355,7 @@ export function CarritoCotizacion() {
                             src={item.maquinaria.imagenPrincipal}
                             alt={item.maquinaria.nombre}
                             fill
+                            sizes="80px"
                             className="object-cover"
                           />
                         </div>

@@ -7,8 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
   LISTA_DEPARTAMENTOS_PERU,
-  LISTA_PAISES,
-  LISTA_MAQUINARIAS
+  LISTA_PAISES
 } from "@/lib/datos-mock";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,7 +35,7 @@ export const esquemaCotizacion = z
       .string()
       .min(9, "Ingrese al menos 9 dígitos de celular")
       .regex(/^[0-9]+$/, "Solo se permiten dígitos numéricos"),
-    tipoOperacion: z.enum(["Alquiler", "Compra"]),
+    tipoOperacion: z.literal("Alquiler"),
     tipoMaquinaria: z.string().optional(),
     equipoAdicional: z.string().optional(),
     mensaje: z.string().optional(),
@@ -142,7 +141,7 @@ export function FormularioCotizacion({
       {mostrarTipoOperacion && (
         <div className="space-y-2 pb-2 border-b border-[#21272A]/10">
           
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <button
               type="button"
               onClick={() => setValue("tipoOperacion", "Alquiler")}

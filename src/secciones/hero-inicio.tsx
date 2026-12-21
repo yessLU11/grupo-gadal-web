@@ -52,7 +52,7 @@ const diapositivas = [
       nombre: "Cargador Frontal CAT 966L",
       potencia: "307 HP",
       capacidad: "4.2 m³",
-      imagen: "https://images.unsplash.com/photo-1541888946425-d0fbb1861593?auto=format&fit=crop&w=800&q=80"
+      imagen: "/images/maquinaria/cargador-frontal-cat-966L-1.jpg"
     }
   },
 ];
@@ -95,6 +95,7 @@ export function HeroInicio() {
             src={d.imagen}
             alt="Maquinaria pesada GRUPO GADAL"
             fill
+            sizes="100vw"
             priority={i === 0}
             className="object-cover object-center scale-105"
           />
@@ -183,7 +184,7 @@ export function HeroInicio() {
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 exit={{ opacity: 0, scale: 0.95, x: -20 }}
                 transition={{ duration: 0.5 }}
-                className="bg-black/65s backdrop-blur-md rounded-3xl p-5 border border-zinc-200 shadow-2xl text-[#21272A] space-y-4 relative hover-elevate"
+                className="bg-black/65 backdrop-blur-md rounded-3xl p-5 border border-zinc-200 shadow-2xl text-[#21272A] space-y-4 relative hover-elevate"
               >
                 {/* Badge Flotante Superior */}
                 <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
@@ -201,6 +202,7 @@ export function HeroInicio() {
                     src={slide.equipoDestacado.imagen}
                     alt={slide.equipoDestacado.nombre}
                     fill
+                    sizes="(max-width: 1280px) 40vw, 480px"
                     className="object-cover object-center"
                   />
                  

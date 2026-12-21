@@ -1,15 +1,13 @@
 // src/secciones/nosotros-seccion.tsx
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { PUNTOS_POR_QUE_ELEGIRNOS } from "@/lib/datos-mock";
 import { TestimoniosSeccion } from "@/secciones/testimonios-seccion";
 import { LlamadoAccion } from "@/secciones/llamado-accion";
 import { 
-  Play, 
-  X, 
   MapPin, 
   Clock, 
   ShieldCheck, 
@@ -25,8 +23,6 @@ import { DATOS_EMPRESA } from "@/lib/constantes-empresa";
 import { ContadorDinamico } from "@/components/ContadorDinamico";
 
 export function NosotrosSeccion() {
-  const [mostrarVideo, setMostrarVideo] = useState(false);
-
   // Manejo de Scroll para Ocultar Velozmente el Encabezado
   const { scrollY } = useScroll();
   const headerOpacity = useTransform(scrollY, [0, 80], [1, 0]);
@@ -110,7 +106,7 @@ export function NosotrosSeccion() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
-            {/* Columna Izquierda: Video Interactivo con Elevación */}
+            {/* Columna Izquierda: Espacio del Video Institucional (próximamente) */}
             <motion.div 
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -119,28 +115,22 @@ export function NosotrosSeccion() {
               className="lg:col-span-6"
             >
               <div
-                onClick={() => setMostrarVideo(true)}
-                className="group relative h-[320px] sm:h-[400px] lg:h-[440px] w-full rounded-3xl overflow-hidden shadow-2xl border border-zinc-200 cursor-pointer bg-zinc-900 hover-elevate"
+                className="relative h-[320px] sm:h-[400px] lg:h-[440px] w-full rounded-3xl overflow-hidden shadow-2xl border border-zinc-200 bg-zinc-900"
               >
                 <Image
                   src="https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=1200&q=80"
                   alt="Operaciones mineras y maquinaria pesada GRUPO GADAL"
                   fill
                   sizes="(max-width: 1024px) 100vw, 600px"
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover object-center"
                 />
 
-                {/* Badge VIDEO */}
-                <div className="absolute top-4 left-4 z-10 bg-black/80 backdrop-blur-md text-white text-[11px] font-black uppercase tracking-wider px-3.5 py-1.5 rounded-lg shadow-md flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-                  VIDEO CORPORATIVO
-                </div>
-
-                {/* Botón Play Central Animado */}
-                <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/40 transition-colors">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FAAE34] text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
-                    <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-current ml-1 text-[#21272A]" />
-                  </div>
+                {/* Aviso: el video real aún no está publicado */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 p-6 text-center text-white">
+                  <Clock aria-hidden="true" className="w-10 h-10 text-[#FAAE34]" />
+                  <p className="text-lg sm:text-xl font-extrabold">
+                    Video institucional próximamente
+                  </p>
                 </div>
               </div>
             </motion.div>
@@ -204,30 +194,6 @@ export function NosotrosSeccion() {
           </div>
         </div>
       </motion.section>
-
-      {/* MODAL DE VIDEO INTERACTIVO */}
-      {mostrarVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-4xl bg-black rounded-2xl overflow-hidden shadow-2xl border border-zinc-800">
-            <button
-              onClick={() => setMostrarVideo(false)}
-              className="absolute top-3 right-3 z-10 p-2 text-white/80 hover:text-white bg-black/60 rounded-full transition-colors"
-              aria-label="Cerrar video"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <div className="aspect-video w-full">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1"
-                title="Video Corporativo GRUPO GADAL"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* 3. MISIÓN Y VISIÓN (TARJETAS EN CASCADA CON ENFOQUE DE SCROLL) */}
       <motion.section 

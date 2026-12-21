@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Foto próximamente">
+  <rect width="1200" height="800" fill="#f4f4f5"/>
+  <g fill="none" stroke="#FAAE34" stroke-width="16" stroke-linejoin="round">
+    <path d="M490 300h50l24-40h72l24 40h50a20 20 0 0 1 20 20v150a20 20 0 0 1-20 20H490a20 20 0 0 1-20-20V320a20 20 0 0 1 20-20z"/>
+    <circle cx="600" cy="390" r="54"/>
+  </g>
+  <text x="600" y="570" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#21272A">Foto próximamente</text>
+</svg>

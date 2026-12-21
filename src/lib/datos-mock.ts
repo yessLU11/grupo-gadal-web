@@ -18,6 +18,9 @@ export type {
 };
 
 
+// Imagen neutra para equipos que aún no tienen foto propia
+const IMAGEN_SIN_FOTO = "/images/maquinaria/sin-foto.svg";
+
 export const LISTA_MAQUINARIAS: Maquinaria[] = [
   {
     id: "maq-01",
@@ -32,11 +35,7 @@ export const LISTA_MAQUINARIAS: Maquinaria[] = [
     potenciaHp: 314,
     pesoOperativoKg: 36200,
     imagenPrincipal: "/images/maquinaria/excavadora-cat-336-1.jpg",
-    galeria: [
-      "/images/maquinaria/excavadora-cat-336-1.jpg",
-      "/images/maquinaria/excavadora-cat-336-1.jpg",
-      "/images/maquinaria/excavadora-cat-336-3.jpg",
-    ],
+    galeria: ["/images/maquinaria/excavadora-cat-336-1.jpg"],
     descripcionCorta: "Excavadora de servicio pesado para zanjeo masivo, canteras y operaciones mineras de alta exigencia.",
     descripcionCompleta: "La CAT 336 ofrece un equilibrio óptimo entre productividad y eficiencia de combustible. Diseñada para trabajos intensivos en minería superficial y grandes obras de infraestructura, con cabina presurizada y sistema hidráulico de respuesta rápida.",
     disponible: true,
@@ -66,11 +65,7 @@ export const LISTA_MAQUINARIAS: Maquinaria[] = [
     potenciaHp: 307,
     pesoOperativoKg: 23220,
     imagenPrincipal: "/images/maquinaria/cargador-frontal-cat-966L-1.jpg",
-    galeria: [
-      "/images/maquinaria/excavadora-cat-336-1.jpg",
-      "/images/maquinaria/excavadora-cat-336-1.jpg",
-      "/images/maquinaria/excavadora-cat-336-3.jpg",
-    ],
+    galeria: ["/images/maquinaria/cargador-frontal-cat-966L-1.jpg"],
     descripcionCorta: "Cargador sobre ruedas de alto rendimiento para plantas de agregados, carga de tolvas y movimiento de materiales.",
     descripcionCompleta: "El cargador CAT 966L combina potencia y maniobrabilidad para ciclos rápidos de carga y acarreo. Ideal para obras viales, plantas de asfalto y proyectos de infraestructura civil.",
     disponible: true,
@@ -99,11 +94,7 @@ export const LISTA_MAQUINARIAS: Maquinaria[] = [
     potenciaHp: 357,
     pesoOperativoKg: 39420,
     imagenPrincipal: "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-    galeria: [
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-2.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-3.jpg",
-    ],
+    galeria: ["/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg"],
     descripcionCorta: "Topador de empuje pesado con desgarrador trasero para desbroce, nivelación y corte en roca fracturada.",
     descripcionCompleta: "El CAT D8T es el referente en empuje para movimientos de tierra masivos y apertura de accesos viales. Equipado con hoja semi-U y desgarrador de un vástago para máxima penetración en terrenos difíciles.",
     disponible: true,
@@ -131,12 +122,8 @@ export const LISTA_MAQUINARIAS: Maquinaria[] = [
     capacidad: "12 Toneladas",
     potenciaHp: 130,
     pesoOperativoKg: 12100,
-    imagenPrincipal: "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-    galeria: [
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-2.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-3.jpg",
-    ],
+    imagenPrincipal: IMAGEN_SIN_FOTO,
+    galeria: [IMAGEN_SIN_FOTO],
     descripcionCorta: "Compactador monocilíndrico para capas de base, terraplenes y proyectos viales de máxima compactación.",
     descripcionCompleta: "Diseñado para la compactación uniforme de suelos granulares y cohesivos. Con doble frecuencia de vibración y rodillo liso con opción a kit pata de cabra desmontable.",
     disponible: true,
@@ -164,12 +151,8 @@ export const LISTA_MAQUINARIAS: Maquinaria[] = [
     capacidad: "8.5 Toneladas",
     potenciaHp: 93,
     pesoOperativoKg: 8520,
-    imagenPrincipal: "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-    galeria: [
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-2.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-3.jpg",
-    ],
+    imagenPrincipal: IMAGEN_SIN_FOTO,
+    galeria: [IMAGEN_SIN_FOTO],
     descripcionCorta: "Equipo versátil con acople rápido para zanjas de servicios, carga ligera y apoyo logístico en campamentos.",
     descripcionCompleta: "La CAT 420F2 proporciona la versatilidad necesaria para obras urbanas y de saneamiento. Cuenta con tracción 4x4, brazo extensible y circuito hidráulico auxiliar para martillo hidráulico.",
     disponible: true,
@@ -197,12 +180,8 @@ export const LISTA_MAQUINARIAS: Maquinaria[] = [
     capacidad: "15 m³ / 30 Toneladas",
     potenciaHp: 460,
     pesoOperativoKg: 15800,
-    imagenPrincipal: "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-    galeria: [
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-1.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-2.jpg",
-      "/images/maquinaria/tractor-de-oruga-cat-D8T-3.jpg",
-    ],
+    imagenPrincipal: IMAGEN_SIN_FOTO,
+    galeria: [IMAGEN_SIN_FOTO],
     descripcionCorta: "Tolva roquera reforzada en acero Hardox para acarreo de mineral, desmontes y material granular en rutas difíciles.",
     descripcionCompleta: "El Volvo FMX 8x4 está configurado para soportar las condiciones más exigentes del sector minero y construcción pesada. Motor D13 de alto torque y caja automatizada I-Shift con marchas supercortas para pendientes pronunciadas.",
     disponible: true,
@@ -338,7 +317,7 @@ export const LISTA_TESTIMONIOS: Testimonio[] = [
     empresa: "SmartFinder",
     comentario: "La transparencia en las tarifas y el acompañamiento técnico antes de enviar las máquinas nos dieron la tranquilidad que necesitábamos para un proyecto de gran volumen.",
     sector: "Movimiento de Tierras",
-    imagen: "https://images.unsplash.com/photo-1541888946425-d0fbb1861593?auto=format&fit=crop&w=800&q=80",
+    imagen: "/images/hero/hero-2.jpg",
     logoTipo: "SmartFinder"
   }
 ];
@@ -377,7 +356,7 @@ export const LISTA_BLOG: ArticuloBlog[] = [
     tiempoLectura: "6 min",
     autor: "Seguridad Industrial GADAL",
     resumen: "Protocolos de aproximación, comunicación radial y delimitación de radios de giro indispensables para un trabajo seguro en zonas de carguío y tránsito pesado.",
-    imagen: "https://images.unsplash.com/photo-1541888946425-d0fbb1861593?auto=format&fit=crop&w=1000&q=80",
+    imagen: "/images/hero/hero-1.jpg",
     contenido: "La interacción entre equipos de carga pesada y unidades de acarreo exige una estricta coordinación. Establecer bermas de seguridad adecuadas, señalización clara y procedimientos de bloqueo de energía protege la integridad de todo el equipo de trabajo."
   }
 ];
