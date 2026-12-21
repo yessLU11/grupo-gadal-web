@@ -40,7 +40,13 @@ export function CatalogoEquipos() {
   const busquedaActual = searchParams.get("busqueda") || "";
 
   // Opciones únicas disponibles
-  const sectores = ["Todos", "Minería", "Construcción"];
+  const sectores = [
+    "todos",
+    "Minería",
+    "Construcción",
+    "Movimiento de Tierras",
+    "Obras Viales"
+  ];
   const tipos = [
     "todos",
     "Excavadoras",

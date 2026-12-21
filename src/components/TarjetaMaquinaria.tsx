@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Maquinaria } from "@/types";
 import { useCarritoStore } from "@/lib/estado-carrito";
+import { obtenerEstadoEquipo } from "@/lib/estado-equipo";
 import { Badge } from "@/components/ui/badge";
 import { Check, Plus, Eye, Zap, Scale, Layers } from "lucide-react";
 
@@ -16,6 +17,7 @@ interface PropsTarjeta {
 export function TarjetaMaquinaria({ maquinaria }: PropsTarjeta) {
   const [agregadoReciente, setAgregadoReciente] = useState(false);
   const agregarEquipo = useCarritoStore((state) => state.agregarEquipo);
+  const estadoEquipo = obtenerEstadoEquipo(maquinaria);
 
   const manejarAgregar = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -50,9 +52,15 @@ export function TarjetaMaquinaria({ maquinaria }: PropsTarjeta) {
 
         {/* Badge de Disponibilidad */}
         <div className="absolute bottom-2 right-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-600/90 text-white shadow-sm backdrop-blur-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-            Disponible
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-white shadow-sm ${estadoEquipo.claseFondo}`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full bg-white ${
+                estadoEquipo.estaDisponible ? "animate-pulse" : ""
+              }`}
+            />
+            {estadoEquipo.etiqueta}
           </span>
         </div>
       </div>

@@ -26,6 +26,12 @@ export function DetalleArticulo({ articulo }: PropsArticulo) {
   // Artículos relacionados excluyendo el actual
   const relacionados = LISTA_BLOG.filter((item) => item.id !== articulo.id).slice(0, 2);
 
+  // Cada línea en blanco del contenido separa un párrafo
+  const parrafos = articulo.contenido
+    .split(/\n\s*\n/)
+    .map((parrafo) => parrafo.trim())
+    .filter(Boolean);
+
   return (
     <div className="bg-white min-h-screen relative overflow-hidden text-[#21272A] py-10 sm:py-14">
       
@@ -122,6 +128,7 @@ export function DetalleArticulo({ articulo }: PropsArticulo) {
                   src={articulo.imagen}
                   alt={articulo.titulo}
                   fill
+                  sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 66vw, 760px"
                   className="object-cover"
                   priority
                 />
@@ -132,21 +139,11 @@ export function DetalleArticulo({ articulo }: PropsArticulo) {
                 <p className="font-semibold text-lg text-[#21272A] leading-snug">
                   {articulo.resumen}
                 </p>
-                <p>
-                  En el sector de la construcción y minería en el Perú, mantener la operatividad constante de la maquinaria pesada es determinante para evitar sobrecostos o retrasos en el cronograma de obra. A continuación, repasamos las recomendaciones clave aprobadas por nuestros ingenieros mecánicos en campo.
-                </p>
-                <h2 className="text-xl font-bold text-[#21272A] pt-2">
-                  1. Verificación Inicial de Niveles y Presión Hidráulica
-                </h2>
-                <p>
-                  Antes de cada turno de trabajo, el operador debe ejecutar la lista de chequeo (checklist pre-operacional). Comprobar el nivel de aceite del motor, el estado de los filtros hidráulicos y la tensión de las orugas previene hasta un 80% de las fallas críticas inesperadas.
-                </p>
-                <h2 className="text-xl font-bold text-[#21272A] pt-2">
-                  2. Adaptación según las Condiciones Geográficas
-                </h2>
-                <p>
-                  Operar en zonas de alta montaña requiere especial atención al sistema de enfriamiento del motor debido a la baja presión atmosférica. Asimismo, la lubricación constante de pernos y bocinas en frentes abrasivos asegura una vida útil prolongada.
-                </p>
+                {parrafos.map((parrafo, indice) => (
+                  <p key={indice} className="whitespace-pre-line">
+                    {parrafo}
+                  </p>
+                ))}
               </div>
             </motion.div>
           </main>

@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import type { Maquinaria } from "@/types";
 import { LISTA_MAQUINARIAS } from "@/lib/datos-mock";
 import { useCarritoStore } from "@/lib/estado-carrito";
+import { obtenerEstadoEquipo } from "@/lib/estado-equipo";
 import { TarjetaMaquinaria } from "@/components/TarjetaMaquinaria";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -40,6 +41,7 @@ export function FichaTecnica({ maquinaria }: PropsFicha) {
   const [agregadoReciente, setAgregadoReciente] = useState(false);
 
   const agregarEquipo = useCarritoStore((state) => state.agregarEquipo);
+  const estadoEquipo = obtenerEstadoEquipo(maquinaria);
 
   // Equipos relacionados del mismo sector o categoría
   const equiposRelacionados = LISTA_MAQUINARIAS.filter(
@@ -125,7 +127,8 @@ export function FichaTecnica({ maquinaria }: PropsFicha) {
           >
             <Truck className="w-5 h-5 text-[#FAAE34]" />
             <span className="text-[10px] uppercase tracking-widest text-zinc-600 font-black">
-              DISPONIBILIDAD INMEDIATA • ESPECIFICACIONES TÉCNICAS COMPLETAS • GRUPO GADAL
+              {estadoEquipo.estaDisponible && "DISPONIBILIDAD INMEDIATA • "}
+              ESPECIFICACIONES TÉCNICAS COMPLETAS • GRUPO GADAL
             </span>
           </motion.div>
         </div>
@@ -155,8 +158,8 @@ export function FichaTecnica({ maquinaria }: PropsFicha) {
                 <Badge className="bg-[#21272A] text-white font-bold text-xs uppercase tracking-wider">
                   {maquinaria.sector}
                 </Badge>
-                <Badge className="bg-emerald-600 text-white font-bold text-xs">
-                  Disponible para Despacho
+                <Badge className={`${estadoEquipo.claseFondo} text-white font-bold text-xs`}>
+                  {estadoEquipo.etiquetaDetalle}
                 </Badge>
               </div>
             </div>
@@ -178,6 +181,7 @@ export function FichaTecnica({ maquinaria }: PropsFicha) {
                       src={img}
                       alt={`${maquinaria.nombre} vista ${idx + 1}`}
                       fill
+                      sizes="96px"
                       className="object-cover"
                     />
                   </button>

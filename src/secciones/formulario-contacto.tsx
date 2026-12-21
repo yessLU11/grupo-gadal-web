@@ -43,7 +43,7 @@ export function SeccionContacto() {
         <EncabezadoSeccion
           titulo="Contacto Comercial y Cotizaciones"
           subtitulo="Complete el formulario para recibir una cotización formal estructurada o comuníquese directamente con nuestra gerencia comercial."
-          imagen="/images/encabezado/encabezado-blog.jpg"
+          imagen="/images/encabezado/encabezado-contacto.jpg"
         />
       </motion.div>
 
@@ -213,7 +213,7 @@ export function SeccionContacto() {
               <div className="w-full h-48 rounded-xl overflow-hidden border border-zinc-100">
                 <iframe
                   title="Ubicación Abancay GRUPO GADAL"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31063.14930252175!2d-72.88880625!3d-13.63387865!2m3!1f0!100.0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x916d02d184eb430d%3A0xc3f83733c7fef0bf!2sAbancay!5e0!3m2!1ses!2spe!4v1700000000000!5m2!1ses!2spe"
+                  src={DATOS_EMPRESA.mapaEmbedUrl}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
