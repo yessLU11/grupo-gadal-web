@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { obtenerEstadoEquipo } from "@/lib/estado-equipo";
 import { ESTADOS } from "@/lib/equipos/esquema";
 import type { ResumenEquipo } from "@/lib/equipos/tipos";
+import { AccionesRapidas } from "./acciones-rapidas";
 
 const SIN_FOTO = "/images/maquinaria/sin-foto.svg";
 const CLASE_SELECT = "h-11 rounded-md border border-zinc-300 bg-white px-3 text-sm";
@@ -132,11 +133,17 @@ export function ListaEquipos({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline">{etiquetaEstado(equipo.estado)}</Badge>
                 <Badge variant={equipo.activo ? "ambar" : "oscuro"}>
                   {equipo.activo ? "Publicado" : "Oculto"}
                 </Badge>
-                {equipo.destacado && <Badge variant="outline">Destacado</Badge>}
+                {esAdmin ? (
+                  <AccionesRapidas equipo={equipo} />
+                ) : (
+                  <>
+                    <Badge variant="outline">{etiquetaEstado(equipo.estado)}</Badge>
+                    {equipo.destacado && <Badge variant="outline">Destacado</Badge>}
+                  </>
+                )}
                 <Link
                   href={`/admin/equipos/${equipo.id}`}
                   className="text-sm font-bold underline-offset-2 hover:underline"
