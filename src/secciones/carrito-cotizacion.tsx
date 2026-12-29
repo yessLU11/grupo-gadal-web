@@ -369,7 +369,12 @@ export function CarritoCotizacion() {
                             {item.maquinaria.nombre}
                           </h4>
                           <span className="text-xs text-zinc-500 block mb-2 font-normal">
-                            {item.maquinaria.capacidad} | {item.maquinaria.potenciaHp} HP
+                            {[
+                              item.maquinaria.capacidad,
+                              item.maquinaria.potenciaHp > 0 && `${item.maquinaria.potenciaHp} HP`,
+                            ]
+                              .filter(Boolean)
+                              .join(" | ")}
                           </span>
 
                           {/* Contador de Cantidad y Eliminar */}

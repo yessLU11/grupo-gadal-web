@@ -85,6 +85,9 @@ export const useCarritoStore = create<EstadoCarrito>()(
     }),
     {
       name: "gadal-carrito-cotizacion",
+      // v1: los equipos usan el id de Supabase; se descartan carritos con ids de muestra
+      version: 1,
+      migrate: () => ({ items: [] }) as unknown as EstadoCarrito,
       storage: createJSONStorage(() =>
         typeof window !== "undefined"
           ? window.localStorage

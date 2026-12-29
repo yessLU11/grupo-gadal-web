@@ -31,6 +31,7 @@ export interface Categoria {
 
 export interface Maquinaria {
   id: string;
+  codigo?: string;
   slug: string;
   nombre: string;
   categoria: string;

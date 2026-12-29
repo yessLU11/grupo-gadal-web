@@ -1,8 +1,8 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { obtenerClavesPublicas } from "@/lib/supabase/claves";
 
+// Cliente del navegador, con la sesión del usuario: todo pasa por RLS
 export function createClient() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const { url, clave } = obtenerClavesPublicas();
+  return createBrowserClient(url, clave);
 }
