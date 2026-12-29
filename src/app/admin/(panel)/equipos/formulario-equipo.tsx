@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -62,7 +62,6 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
 export function FormularioEquipo({ id, inicial, soloLectura, tipos, sectores }: Props) {
   const router = useRouter();
   const [mensaje, setMensaje] = useState<{ error: boolean; texto: string } | null>(null);
-  const slugManual = useRef(id !== null);
   const {
     register,
     control,
@@ -70,7 +69,7 @@ export function FormularioEquipo({ id, inicial, soloLectura, tipos, sectores }: 
     setValue,
     setError,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm<DatosEquipo>({
     // raw: el servidor recibe el texto y lo valida con el mismo esquema
     resolver: zodResolver(esquemaEquipo, undefined, { raw: true }),
@@ -127,7 +126,8 @@ export function FormularioEquipo({ id, inicial, soloLectura, tipos, sectores }: 
               aria-invalid={!!errors.nombre}
               {...register("nombre", {
                 onChange: (e) => {
-                  if (!slugManual.current) setValue("slug", generarSlug(e.target.value));
+                  // En un equipo nuevo, el slug sigue al nombre hasta que se edite a mano
+                  if (id === null && !dirtyFields.slug) setValue("slug", generarSlug(e.target.value));
                 },
               })}
             />
@@ -137,7 +137,7 @@ export function FormularioEquipo({ id, inicial, soloLectura, tipos, sectores }: 
               <Input
                 id="slug"
                 aria-invalid={!!errors.slug}
-                {...register("slug", { onChange: () => (slugManual.current = true) })}
+                {...register("slug")}
               />
               {!soloLectura && (
                 <Button

@@ -1,12 +1,12 @@
 // src/secciones/ficha-tecnica.tsx
 "use client";
 
-import { CLAVES_FICHA } from "@/lib/equipos/esquema";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Maquinaria } from "@/types";
+import { CLAVES_FICHA } from "@/lib/equipos/esquema";
 import { useCarritoStore } from "@/lib/estado-carrito";
 import { obtenerEstadoEquipo } from "@/lib/estado-equipo";
 import { TarjetaMaquinaria } from "@/components/TarjetaMaquinaria";
