@@ -9,7 +9,8 @@ import {
 } from "@/lib/validaciones/cotizacion";
 
 export type ResultadoEnvio =
-  | { ok: true; codigo: string }
+  // yaRegistrada: se guardó en un intento anterior; lo escrito después no se guardó
+  | { ok: true; codigo: string; yaRegistrada?: true }
   | { ok: false; motivo: "no-publicados"; ids: string[] }
   | { ok: false; motivo: "error"; mensaje: string };
 
@@ -59,7 +60,7 @@ export async function crearCotizacion(entrada: unknown): Promise<ResultadoEnvio>
 
     // Reintento de algo ya guardado: mismo código, aunque el catálogo haya cambiado
     const guardada = await buscarGuardada();
-    if (guardada) return { ok: true, codigo: guardada };
+    if (guardada) return { ok: true, codigo: guardada, yaRegistrada: true };
 
     // Un equipo repetido en el carrito cuenta una sola vez
     const cantidades = new Map<string, number>();
@@ -134,7 +135,7 @@ export async function crearCotizacion(entrada: unknown): Promise<ResultadoEnvio>
       // Choque: o ya se guardó esta solicitud (dos envíos a la vez)
       // o el código es de otra y se prueba el siguiente
       const previa = await buscarGuardada();
-      if (previa) return { ok: true, codigo: previa };
+      if (previa) return { ok: true, codigo: previa, yaRegistrada: true };
     }
     registrarFallo("el guardado: códigos repetidos");
     return FALLO;

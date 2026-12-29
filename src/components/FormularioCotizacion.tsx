@@ -21,6 +21,7 @@ import {
   leerBorrador,
 } from "@/lib/cotizaciones/borrador";
 import {
+  AVISO_YA_REGISTRADA,
   TEXTO_PRIVACIDAD,
   esquemaCotizacion,
   type DatosFormularioCotizacion,
@@ -39,7 +40,11 @@ interface PropsFormulario {
   maquinariaPreseleccionada?: string;
   // Con equipos, la solicitud es del carrito
   equipos?: EquipoSolicitado[];
-  alEnviarExitoso?: (datos: DatosFormularioCotizacion, codigo: string) => void;
+  alEnviarExitoso?: (
+    datos: DatosFormularioCotizacion,
+    codigo: string,
+    yaRegistrada: boolean
+  ) => void;
   textoBoton?: string;
 }
 
@@ -51,7 +56,7 @@ export function FormularioCotizacion({
   textoBoton = "Solicitar Cotización Formal",
 }: PropsFormulario) {
   const origen = equipos ? "carrito" : "contacto";
-  const [codigoEnviado, setCodigoEnviado] = useState<string | null>(null);
+  const [enviada, setEnviada] = useState<{ codigo: string; yaRegistrada: boolean } | null>(null);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
   const enviando = useRef(false);
   const trampa = useRef<HTMLInputElement>(null);
@@ -122,9 +127,9 @@ export function FormularioCotizacion({
     if (resultado.ok) {
       if (alEnviarExitoso) {
         descartarBorrador(origen);
-        alEnviarExitoso(datos, resultado.codigo);
+        alEnviarExitoso(datos, resultado.codigo, resultado.yaRegistrada === true);
       } else {
-        setCodigoEnviado(resultado.codigo);
+        setEnviada({ codigo: resultado.codigo, yaRegistrada: resultado.yaRegistrada === true });
         // Primero limpiar: reset() vuelve a guardar el borrador
         reset(valoresIniciales);
         descartarBorrador(origen);
@@ -142,7 +147,7 @@ export function FormularioCotizacion({
     }
   };
 
-  if (codigoEnviado) {
+  if (enviada) {
     return (
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-8 text-center space-y-4">
         <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
@@ -152,16 +157,28 @@ export function FormularioCotizacion({
           ¡Solicitud enviada con éxito!
         </h3>
         <p className="text-emerald-700 text-sm max-w-md mx-auto">
-          Hemos recibido su requerimiento. Nuestro equipo comercial se comunicará
-          a la brevedad para enviarle la propuesta formal con tarifas y disponibilidad.
+          {enviada.yaRegistrada
+            ? AVISO_YA_REGISTRADA
+            : "Hemos recibido su requerimiento. Nuestro equipo comercial se comunicará a la brevedad para enviarle la propuesta formal con tarifas y disponibilidad."}
         </p>
         <p className="text-emerald-900 text-sm">
           Código de referencia:{" "}
-          <span className="font-mono text-lg font-black">{codigoEnviado}</span>
+          <span className="font-mono text-lg font-black">{enviada.codigo}</span>
         </p>
+        {enviada.yaRegistrada && (
+          <a
+            href={DATOS_EMPRESA.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mr-3 inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#20ba5a]"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Escribir por WhatsApp
+          </a>
+        )}
         <button
           type="button"
-          onClick={() => setCodigoEnviado(null)}
+          onClick={() => setEnviada(null)}
           className="mt-4 px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-colors"
         >
           Enviar otra consulta

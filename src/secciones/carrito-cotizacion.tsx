@@ -12,6 +12,7 @@ import {
   FormularioCotizacion,
   DatosFormularioCotizacion,
 } from "@/components/FormularioCotizacion";
+import { AVISO_YA_REGISTRADA } from "@/lib/validaciones/cotizacion";
 import {
   Trash2,
   Plus,
@@ -39,6 +40,7 @@ export function CarritoCotizacion() {
     codigo: string;
     datos: DatosFormularioCotizacion;
     equipos: ItemCotizacion[];
+    yaRegistrada: boolean;
   } | null>(null);
 
   const items = useCarritoStore((state) => state.items);
@@ -62,8 +64,13 @@ export function CarritoCotizacion() {
   }
 
   // Solo se llama si la solicitud quedó guardada
-  const manejarEnvioExitoso = (datos: DatosFormularioCotizacion, codigo: string) => {
+  const manejarEnvioExitoso = (
+    datos: DatosFormularioCotizacion,
+    codigo: string,
+    yaRegistrada: boolean
+  ) => {
     setDatosConfirmacion({
+      yaRegistrada,
       codigo,
       datos,
       equipos: [...items],
@@ -181,7 +188,9 @@ export function CarritoCotizacion() {
                 ¡Cotización Generada con Éxito!
               </h1>
               <p className="text-xs sm:text-sm text-zinc-600 mt-2 font-normal max-w-md mx-auto">
-                Hemos recibido su requerimiento formal. Nuestro equipo comercial se comunicará con usted a la brevedad posible.
+                {datosConfirmacion.yaRegistrada
+                  ? AVISO_YA_REGISTRADA
+                  : "Hemos recibido su requerimiento formal. Nuestro equipo comercial se comunicará con usted a la brevedad posible."}
               </p>
             </div>
 
@@ -196,63 +205,67 @@ export function CarritoCotizacion() {
             </div>
 
             {/* Resumen de Datos */}
-            <div className="text-left bg-zinc-50/70 p-5 sm:p-6 rounded-2xl border border-zinc-200/80 text-xs sm:text-sm space-y-2.5 text-zinc-700">
-              <div className="flex justify-between border-b border-zinc-200/60 pb-2">
-                <span className="font-medium text-zinc-500">Solicitante:</span>
-                <span className="font-bold text-[#21272A]">
-                  {datosConfirmacion.datos.nombresApellidos}
-                </span>
-              </div>
-              {datosConfirmacion.datos.razonSocial && (
+            {!datosConfirmacion.yaRegistrada && (
+              <div className="text-left bg-zinc-50/70 p-5 sm:p-6 rounded-2xl border border-zinc-200/80 text-xs sm:text-sm space-y-2.5 text-zinc-700">
                 <div className="flex justify-between border-b border-zinc-200/60 pb-2">
-                  <span className="font-medium text-zinc-500">Razón Social:</span>
+                  <span className="font-medium text-zinc-500">Solicitante:</span>
                   <span className="font-bold text-[#21272A]">
-                    {datosConfirmacion.datos.razonSocial}
+                    {datosConfirmacion.datos.nombresApellidos}
                   </span>
                 </div>
-              )}
-              <div className="flex justify-between border-b border-zinc-200/60 pb-2">
-                <span className="font-medium text-zinc-500">Ubicación del Proyecto:</span>
-                <span className="font-bold text-[#21272A]">
-                  {datosConfirmacion.datos.departamento}, {datosConfirmacion.datos.pais}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-200/60 pb-2">
-                <span className="font-medium text-zinc-500">Contacto:</span>
-                <span className="font-bold text-[#21272A]">
-                  {datosConfirmacion.datos.codigoPais} {datosConfirmacion.datos.celular}
-                </span>
-              </div>
-
-              {datosConfirmacion.datos.equipoAdicional && (
+                {datosConfirmacion.datos.razonSocial && (
+                  <div className="flex justify-between border-b border-zinc-200/60 pb-2">
+                    <span className="font-medium text-zinc-500">Razón Social:</span>
+                    <span className="font-bold text-[#21272A]">
+                      {datosConfirmacion.datos.razonSocial}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between border-b border-zinc-200/60 pb-2">
-                  <span className="font-medium text-zinc-500">Equipo Adicional:</span>
+                  <span className="font-medium text-zinc-500">Ubicación del Proyecto:</span>
                   <span className="font-bold text-[#21272A]">
-                    {datosConfirmacion.datos.equipoAdicional}
+                    {datosConfirmacion.datos.departamento}, {datosConfirmacion.datos.pais}
                   </span>
                 </div>
-              )}
+                <div className="flex justify-between border-b border-zinc-200/60 pb-2">
+                  <span className="font-medium text-zinc-500">Contacto:</span>
+                  <span className="font-bold text-[#21272A]">
+                    {datosConfirmacion.datos.codigoPais} {datosConfirmacion.datos.celular}
+                  </span>
+                </div>
 
-              <div className="pt-2">
-                <span className="font-medium text-zinc-500 block mb-1.5">
-                  Equipos Solicitados ({datosConfirmacion.equipos.length}):
-                </span>
-                <ul className="list-disc list-inside space-y-1 font-semibold text-[#21272A]">
-                  {datosConfirmacion.equipos.map((item, idx) => (
-                    <li key={idx}>
-                      {item.cantidad}x {item.maquinaria.nombre} ({item.tipoOperacion})
-                    </li>
-                  ))}
-                </ul>
+                {datosConfirmacion.datos.equipoAdicional && (
+                  <div className="flex justify-between border-b border-zinc-200/60 pb-2">
+                    <span className="font-medium text-zinc-500">Equipo Adicional:</span>
+                    <span className="font-bold text-[#21272A]">
+                      {datosConfirmacion.datos.equipoAdicional}
+                    </span>
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <span className="font-medium text-zinc-500 block mb-1.5">
+                    Equipos Solicitados ({datosConfirmacion.equipos.length}):
+                  </span>
+                  <ul className="list-disc list-inside space-y-1 font-semibold text-[#21272A]">
+                    {datosConfirmacion.equipos.map((item, idx) => (
+                      <li key={idx}>
+                        {item.cantidad}x {item.maquinaria.nombre} ({item.tipoOperacion})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Acciones */}
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
               <a
-                href={`https://wa.me/51962335073?text=Hola%20GRUPO%20GADAL,%20acabo%20de%20generar%20la%20solicitud%20${datosConfirmacion.codigo}%20a%20nombre%20de%20${encodeURIComponent(
-                  datosConfirmacion.datos.nombresApellidos
-                )}.%20Deseo%20hacerle%20seguimiento.`}
+                href={`https://wa.me/51962335073?text=Hola%20GRUPO%20GADAL,%20acabo%20de%20generar%20la%20solicitud%20${datosConfirmacion.codigo}${
+                  datosConfirmacion.yaRegistrada
+                    ? ""
+                    : `%20a%20nombre%20de%20${encodeURIComponent(datosConfirmacion.datos.nombresApellidos)}`
+                }.%20Deseo%20hacerle%20seguimiento.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-colors shadow-md"

@@ -6,6 +6,9 @@ import { z } from "zod";
 // Al cambiar el texto, cambiar también la versión.
 export const TEXTO_PRIVACIDAD =
   "Autorizo a GRUPO GADAL S.A.C. a tratar mis datos personales para atender esta solicitud de cotización y comunicarse conmigo.";
+export const AVISO_YA_REGISTRADA =
+  "Tu solicitud ya estaba registrada. Si cambiaste algún dato, avísanos por WhatsApp";
+
 export const VERSION_PRIVACIDAD = "borrador-2026-12";
 
 export const MAXIMO_EQUIPOS = 30;
