@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Maquinaria } from "@/types";
-import { LISTA_MAQUINARIAS } from "@/lib/datos-mock";
 import { useCarritoStore } from "@/lib/estado-carrito";
 import { obtenerEstadoEquipo } from "@/lib/estado-equipo";
 import { TarjetaMaquinaria } from "@/components/TarjetaMaquinaria";
@@ -32,9 +31,10 @@ import {
 
 interface PropsFicha {
   maquinaria: Maquinaria;
+  equiposRelacionados: Maquinaria[];
 }
 
-export function FichaTecnica({ maquinaria }: PropsFicha) {
+export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
   const [imagenSeleccionada, setImagenSeleccionada] = useState(
     maquinaria.imagenPrincipal
   );
@@ -42,11 +42,6 @@ export function FichaTecnica({ maquinaria }: PropsFicha) {
 
   const agregarEquipo = useCarritoStore((state) => state.agregarEquipo);
   const estadoEquipo = obtenerEstadoEquipo(maquinaria);
-
-  // Equipos relacionados del mismo sector o categoría
-  const equiposRelacionados = LISTA_MAQUINARIAS.filter(
-    (m) => m.id !== maquinaria.id && (m.sector === maquinaria.sector || m.categoria === maquinaria.categoria)
-  ).slice(0, 3);
 
   const manejarAgregar = () => {
     agregarEquipo(maquinaria, "Alquiler");
@@ -201,7 +196,12 @@ export function FichaTecnica({ maquinaria }: PropsFicha) {
                   {maquinaria.nombre}
                 </h1>
                 <span className="text-xs text-zinc-500 font-semibold block mt-1">
-                  Código de Flota: {maquinaria.id.toUpperCase()} | Año: {maquinaria.año}
+                  {[
+                    maquinaria.codigo && `Código de Flota: ${maquinaria.codigo}`,
+                    maquinaria.año > 0 && `Año: ${maquinaria.año}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" | ")}
                 </span>
               </div>
 

@@ -4,12 +4,12 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LISTA_MAQUINARIAS } from "@/lib/datos-mock";
+import type { Maquinaria } from "@/types";
 import { TarjetaMaquinaria } from "@/components/TarjetaMaquinaria";
 import { ArrowRight } from "lucide-react";
 
-export function FlotaDestacada() {
-  const maquinariasDestacadas = LISTA_MAQUINARIAS.slice(0, 3);
+export function FlotaDestacada({ equipos }: { equipos: Maquinaria[] }) {
+  const maquinariasDestacadas = equipos.filter((equipo) => equipo.destacado).slice(0, 3);
 
   return (
     <motion.section 
@@ -37,7 +37,7 @@ export function FlotaDestacada() {
             href="/equipos"
             className="inline-flex items-center gap-2 text-sm font-black text-[#21272A] hover:text-[#FAAE34] transition-colors group self-start md:self-auto"
           >
-            Ver catálogo completo ({LISTA_MAQUINARIAS.length} equipos)
+            Ver catálogo completo ({equipos.length} equipos)
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

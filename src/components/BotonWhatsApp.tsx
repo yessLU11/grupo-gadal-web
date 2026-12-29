@@ -3,9 +3,10 @@
 
 import React, { useMemo, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { LISTA_MAQUINARIAS } from "@/lib/datos-mock";
 
-export function BotonWhatsApp() {
+type EquipoResumen = { slug: string; nombre: string; modelo: string };
+
+export function BotonWhatsApp({ equipos }: { equipos: EquipoResumen[] }) {
   const pathname = usePathname();
   const [mostrarTooltip, setMostrarTooltip] = useState(false);
 
@@ -20,7 +21,7 @@ export function BotonWhatsApp() {
   const mensajeWhatsApp = useMemo(() => {
     if (pathname.startsWith("/equipos/")) {
       const slug = pathname.replace("/equipos/", "").trim();
-      const equipo = LISTA_MAQUINARIAS.find((item) => item.slug === slug);
+      const equipo = equipos.find((item) => item.slug === slug);
 
       if (equipo) {
         return `Hola GRUPO GADAL, deseo cotizar el alquiler del equipo: ${equipo.nombre} (Modelo ${equipo.modelo}). ¿Me podrían brindar tarifas y disponibilidad?`;
@@ -32,7 +33,7 @@ export function BotonWhatsApp() {
     }
 
     return "Hola GRUPO GADAL, deseo información sobre el alquiler de maquinaria pesada para mi proyecto.";
-  }, [pathname]);
+  }, [pathname, equipos]);
 
   const enlaceWhatsApp = `https://wa.me/51962335073?text=${encodeURIComponent(
     mensajeWhatsApp
