@@ -1,6 +1,7 @@
 // src/secciones/ficha-tecnica.tsx
 "use client";
 
+import { CLAVES_FICHA } from "@/lib/equipos/esquema";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -357,6 +358,15 @@ export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
                 <span className="text-zinc-500 font-medium">Dimensiones para Transporte</span>
                 <span className="font-bold text-[#21272A] text-right">{maquinaria.especificaciones.dimensionesTransporte}</span>
               </div>
+              {/* Campos añadidos desde el panel */}
+              {Object.entries(maquinaria.especificaciones)
+                .filter(([nombre, valor]) => !(nombre in CLAVES_FICHA) && valor)
+                .map(([nombre, valor]) => (
+                  <div key={nombre} className="py-3 flex justify-between gap-4">
+                    <span className="text-zinc-500 font-medium">{nombre}</span>
+                    <span className="font-bold text-[#21272A] text-right">{valor}</span>
+                  </div>
+                ))}
             </div>
           </div>
 
