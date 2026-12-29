@@ -40,9 +40,12 @@ export default async function PaginaAcceso({ searchParams }: Props) {
         {acceso.estado === "fallo" && (
           <div role="alert" className="mb-5 rounded-lg bg-amber-50 p-3 text-sm">
             <p>No pudimos comprobar tu acceso. Puede ser un fallo temporal.</p>
-            <a href="/login" className="mt-2 inline-block font-bold underline">
-              Reintentar
-            </a>
+            <form action="/login">
+              <input type="hidden" name="destino" value={destinoSeguro(destino)} />
+              <button type="submit" className="mt-2 font-bold underline">
+                Reintentar
+              </button>
+            </form>
           </div>
         )}
 
