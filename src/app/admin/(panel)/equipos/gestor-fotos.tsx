@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { unstable_rethrow } from "next/navigation";
+import { ImagePlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -32,6 +33,8 @@ export function GestorFotos({
     return { galeria: lista, principal: principal ?? lista[0] ?? null };
   });
   const [ocupado, setOcupado] = useState("");
+  const [progreso, setProgreso] = useState<{ hechas: number; total: number } | null>(null);
+  const selector = useRef<HTMLInputElement>(null);
   const [avisos, setAvisos] = useState<string[]>([]);
 
   const avisar = (texto: string) => setAvisos((previos) => [...previos, texto]);
@@ -89,6 +92,7 @@ export function GestorFotos({
 
     for (const [i, archivo] of lote.entries()) {
       setOcupado(`Subiendo ${i + 1} de ${lote.length}...`);
+      setProgreso({ hechas: i, total: lote.length });
       try {
         const { blob, extension } = await prepararFoto(archivo);
         const ruta = `${id}/${crypto.randomUUID()}.${extension}`;
@@ -113,6 +117,7 @@ export function GestorFotos({
         avisar(error instanceof Error ? error.message : `No se pudo subir "${archivo.name}".`);
       }
     }
+    setProgreso(null);
     setOcupado("");
   }
 
@@ -177,25 +182,48 @@ export function GestorFotos({
         )}
 
         {!soloLectura && (
-          <label className="block text-sm">
-            <span className="mb-1 block font-semibold">
-              Añadir fotos (JPG, PNG o WebP; las grandes se reducen solas)
-            </span>
+          <div className="space-y-2">
+            {/* El selector nativo queda oculto; el botón es el que recibe el foco */}
             <input
+              ref={selector}
               type="file"
               multiple
               accept="image/*,.heic,.heif"
-              disabled={bloqueado || fotos.galeria.length >= MAXIMO_FOTOS}
+              className="hidden"
               onChange={(e) => {
                 const archivos = [...(e.target.files ?? [])];
                 e.target.value = "";
                 if (archivos.length) subir(archivos);
               }}
             />
-          </label>
+            <Button
+              size="lg"
+              disabled={bloqueado || fotos.galeria.length >= MAXIMO_FOTOS}
+              aria-describedby="ayuda-fotos"
+              onClick={() => selector.current?.click()}
+            >
+              <ImagePlus aria-hidden="true" />
+              Elegir fotos
+            </Button>
+            <p id="ayuda-fotos" className="text-xs text-zinc-500">
+              JPG, PNG o WebP. Las grandes se reducen solas.
+            </p>
+          </div>
         )}
 
-        {ocupado && <p role="status" className="text-sm font-semibold">{ocupado}</p>}
+        {ocupado && (
+          <div className="space-y-1">
+            <p role="status" className="text-sm font-semibold">{ocupado}</p>
+            {progreso && (
+              <progress
+                aria-label="Fotos subidas"
+                value={progreso.hechas}
+                max={progreso.total}
+                className="h-2 w-full accent-[#FAAE34]"
+              />
+            )}
+          </div>
+        )}
         {avisos.length > 0 && (
           <ul role="alert" className="space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
             {avisos.map((aviso, i) => (

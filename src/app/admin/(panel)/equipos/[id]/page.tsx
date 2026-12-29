@@ -7,6 +7,7 @@ import { SECTORES_SUGERIDOS } from "@/lib/equipos/esquema";
 import { FormularioEquipo } from "../formulario-equipo";
 import { GestorFotos } from "../gestor-fotos";
 import { EliminarEquipo } from "../eliminar-equipo";
+import { AvisoCreado } from "../aviso-creado";
 
 export default async function PaginaEquipo({
   params,
@@ -34,10 +35,12 @@ export default async function PaginaEquipo({
         {equipo.activo ? "Publicado en la web" : "Oculto en la web"}
         {soloLectura && " · Solo lectura"}
       </p>
-      {creado && !soloLectura && (
-        <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
-          Equipo creado y oculto. Ahora añade sus fotos.
-        </p>
+      {!soloLectura && (
+        <AvisoCreado
+          key={`aviso-${equipo.id}`}
+          creado={creado === "1"}
+          pendiente={!equipo.activo && equipo.galeria.length === 0}
+        />
       )}
       <GestorFotos
         key={`fotos-${equipo.id}`}

@@ -72,8 +72,9 @@ export const esquemaEquipo = z.object({
   modelo: texto(80),
   anio: numero(1950, 2100, 0),
   capacidad: texto(80),
-  potenciaHp: numero(0, 9999999, 1),
-  pesoOperativoKg: numero(0, 2000000000, 0),
+  // 0 equivale a "sin dato": no se guardan ceros
+  potenciaHp: numero(0, 9999999, 1).transform((n) => n || null),
+  pesoOperativoKg: numero(0, 2000000000, 0).transform((n) => n || null),
   descripcionCorta: texto(300),
   descripcion: texto(5000),
   estado: z.enum(["disponible", "reservado", "alquilado", "mantenimiento"]),

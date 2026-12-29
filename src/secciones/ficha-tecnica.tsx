@@ -50,6 +50,13 @@ export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
     setTimeout(() => setAgregadoReciente(false), 2500);
   };
 
+  // Primero las claves fijas, en su orden; después los campos añadidos en el panel
+  const { especificaciones } = maquinaria;
+  const filasFicha = [
+    ...Object.entries(CLAVES_FICHA).map(([clave, etiqueta]) => [etiqueta, especificaciones[clave]]),
+    ...Object.entries(especificaciones).filter(([nombre]) => !(nombre in CLAVES_FICHA)),
+  ].filter((fila): fila is [string, string] => !!fila[1]);
+
   const descargarPDF = () => {
     window.print();
   };
@@ -151,9 +158,11 @@ export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
               />
 
               <div className="absolute top-4 left-4 flex gap-2">
-                <Badge className="bg-[#21272A] text-white font-bold text-xs uppercase tracking-wider">
-                  {maquinaria.sector}
-                </Badge>
+                {maquinaria.sector && (
+                  <Badge className="bg-[#21272A] text-white font-bold text-xs uppercase tracking-wider">
+                    {maquinaria.sector}
+                  </Badge>
+                )}
                 <Badge className={`${estadoEquipo.claseFondo} text-white font-bold text-xs`}>
                   {estadoEquipo.etiquetaDetalle}
                 </Badge>
@@ -191,7 +200,9 @@ export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
             <div className="space-y-4">
               <div>
                 <span className="text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-[#FAAE34] block mb-1">
-                  {maquinaria.categoria} • Marca {maquinaria.marca}
+                  {[maquinaria.categoria, maquinaria.marca && `Marca ${maquinaria.marca}`]
+                    .filter(Boolean)
+                    .join(" • ")}
                 </span>
                 <h1 className="text-[26px] md:text-[32px] font-bold text-[#21272A] leading-tight">
                   {maquinaria.nombre}
@@ -212,37 +223,45 @@ export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
 
               {/* Grid Rápido de Rendimiento (4 Campos) */}
               <div className="grid grid-cols-2 gap-2.5 pt-2">
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
-                  <Zap className="w-4 h-4 text-[#FAAE34] shrink-0" />
-                  <div>
-                    <span className="text-zinc-500 block text-[10px]">Potencia Neta</span>
-                    <span className="font-extrabold text-[#21272A] text-xs sm:text-sm">{maquinaria.potenciaHp} HP</span>
+                {maquinaria.potenciaHp > 0 && (
+                  <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
+                    <Zap className="w-4 h-4 text-[#FAAE34] shrink-0" />
+                    <div>
+                      <span className="text-zinc-500 block text-[10px]">Potencia Neta</span>
+                      <span className="font-extrabold text-[#21272A] text-xs sm:text-sm">{maquinaria.potenciaHp} HP</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
-                  <Scale className="w-4 h-4 text-[#FAAE34] shrink-0" />
-                  <div>
-                    <span className="text-zinc-500 block text-[10px]">Peso Operativo</span>
-                    <span className="font-extrabold text-[#21272A] text-xs sm:text-sm">{(maquinaria.pesoOperativoKg / 1000).toFixed(1)} t</span>
+                {maquinaria.pesoOperativoKg > 0 && (
+                  <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
+                    <Scale className="w-4 h-4 text-[#FAAE34] shrink-0" />
+                    <div>
+                      <span className="text-zinc-500 block text-[10px]">Peso Operativo</span>
+                      <span className="font-extrabold text-[#21272A] text-xs sm:text-sm">{(maquinaria.pesoOperativoKg / 1000).toFixed(1)} t</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
-                  <Layers className="w-4 h-4 text-[#FAAE34] shrink-0" />
-                  <div>
-                    <span className="text-zinc-500 block text-[10px]">Capacidad</span>
-                    <span className="font-extrabold text-[#21272A] text-xs sm:text-sm truncate max-w-[110px] block">{maquinaria.capacidad}</span>
+                {maquinaria.capacidad && (
+                  <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
+                    <Layers className="w-4 h-4 text-[#FAAE34] shrink-0" />
+                    <div>
+                      <span className="text-zinc-500 block text-[10px]">Capacidad</span>
+                      <span className="font-extrabold text-[#21272A] text-xs sm:text-sm truncate max-w-[110px] block">{maquinaria.capacidad}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
-                  <Fuel className="w-4 h-4 text-[#FAAE34] shrink-0" />
-                  <div>
-                    <span className="text-zinc-500 block text-[10px]">Combustible</span>
-                    <span className="font-extrabold text-[#21272A] text-xs sm:text-sm">{maquinaria.especificaciones.combustible}</span>
+                {maquinaria.especificaciones.combustible && (
+                  <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs shadow-xs flex items-center gap-2.5">
+                    <Fuel className="w-4 h-4 text-[#FAAE34] shrink-0" />
+                    <div>
+                      <span className="text-zinc-500 block text-[10px]">Combustible</span>
+                      <span className="font-extrabold text-[#21272A] text-xs sm:text-sm">{maquinaria.especificaciones.combustible}</span>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Caja Transparente de Tarifas Estimadas */}
@@ -313,62 +332,25 @@ export function FichaTecnica({ maquinaria, equiposRelacionados }: PropsFicha) {
           className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8"
         >
           {/* Tabla de Especificaciones Técnicas (2 cols) */}
-          <div className="lg:col-span-2 bg-white rounded-3xl border border-zinc-200/90 p-6 sm:p-8 shadow-xl hover-elevate">
-            <div className="flex items-center gap-3 mb-6 pb-3 border-b border-zinc-100">
-              <FileText className="w-5 h-5 text-[#FAAE34]" />
-              <h2 className="text-[20px] md:text-[22px] font-bold text-[#21272A]">
-                Especificaciones Técnicas Detalladas
-              </h2>
-            </div>
+          {filasFicha.length > 0 && (
+            <div className="lg:col-span-2 bg-white rounded-3xl border border-zinc-200/90 p-6 sm:p-8 shadow-xl hover-elevate">
+              <div className="flex items-center gap-3 mb-6 pb-3 border-b border-zinc-100">
+                <FileText className="w-5 h-5 text-[#FAAE34]" />
+                <h2 className="text-[20px] md:text-[22px] font-bold text-[#21272A]">
+                  Especificaciones Técnicas Detalladas
+                </h2>
+              </div>
 
-            <div className="divide-y divide-zinc-100 text-sm">
-              <div className="py-3 flex justify-between">
-                <span className="text-zinc-500 font-medium">Modelo de Motor</span>
-                <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.motor}</span>
-              </div>
-              <div className="py-3 flex justify-between">
-                <span className="text-zinc-500 font-medium">Potencia Bruta</span>
-                <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.potenciaBruta}</span>
-              </div>
-              <div className="py-3 flex justify-between">
-                <span className="text-zinc-500 font-medium">Peso Operativo</span>
-                <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.pesoOperativo}</span>
-              </div>
-              <div className="py-3 flex justify-between">
-                <span className="text-zinc-500 font-medium">Capacidad de Cuchara / Tolva</span>
-                <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.capacidadCuchara}</span>
-              </div>
-              {maquinaria.especificaciones.profundidadExcavacion && (
-                <div className="py-3 flex justify-between">
-                  <span className="text-zinc-500 font-medium">Profundidad de Excavación</span>
-                  <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.profundidadExcavacion}</span>
-                </div>
-              )}
-              {maquinaria.especificaciones.velocidadDesplazamiento && (
-                <div className="py-3 flex justify-between">
-                  <span className="text-zinc-500 font-medium">Velocidad Máxima</span>
-                  <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.velocidadDesplazamiento}</span>
-                </div>
-              )}
-              <div className="py-3 flex justify-between">
-                <span className="text-zinc-500 font-medium">Tipo de Combustible</span>
-                <span className="font-bold text-[#21272A]">{maquinaria.especificaciones.combustible}</span>
-              </div>
-              <div className="py-3 flex justify-between">
-                <span className="text-zinc-500 font-medium">Dimensiones para Transporte</span>
-                <span className="font-bold text-[#21272A] text-right">{maquinaria.especificaciones.dimensionesTransporte}</span>
-              </div>
-              {/* Campos añadidos desde el panel */}
-              {Object.entries(maquinaria.especificaciones)
-                .filter(([nombre, valor]) => !(nombre in CLAVES_FICHA) && valor)
-                .map(([nombre, valor]) => (
-                  <div key={nombre} className="py-3 flex justify-between gap-4">
-                    <span className="text-zinc-500 font-medium">{nombre}</span>
+              <div className="divide-y divide-zinc-100 text-sm">
+                {filasFicha.map(([etiqueta, valor]) => (
+                  <div key={etiqueta} className="py-3 flex justify-between gap-4">
+                    <span className="text-zinc-500 font-medium">{etiqueta}</span>
                     <span className="font-bold text-[#21272A] text-right">{valor}</span>
                   </div>
                 ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Aplicaciones Recomendadas y Condiciones de Servicio (1 col) */}
           <div className="space-y-6">

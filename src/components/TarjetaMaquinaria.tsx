@@ -40,9 +40,11 @@ export function TarjetaMaquinaria({ maquinaria }: PropsTarjeta) {
 
         {/* Badge de Categoría / Sector */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1">
-          <Badge className="bg-[#21272A]/80 text-white font-bold text-xs tracking-wider backdrop-blur-sm">
-            {maquinaria.sector}
-          </Badge>
+          {maquinaria.sector && (
+            <Badge className="bg-[#21272A]/80 text-white font-bold text-xs tracking-wider backdrop-blur-sm">
+              {maquinaria.sector}
+            </Badge>
+          )}
           {maquinaria.destacado && (
             <Badge className="bg-[#FAAE34] text-[#21272A] font-bold text-xs">
               Destacado
@@ -70,7 +72,7 @@ export function TarjetaMaquinaria({ maquinaria }: PropsTarjeta) {
         <div>
           {/* Categoría y Marca */}
           <span className="text-xs font-bold uppercase tracking-wider text-[#FAAE34] block mb-1">
-            {maquinaria.categoria} • {maquinaria.marca}
+            {[maquinaria.categoria, maquinaria.marca].filter(Boolean).join(" • ")}
           </span>
 
           {/* Título de la tarjeta */}
@@ -80,29 +82,29 @@ export function TarjetaMaquinaria({ maquinaria }: PropsTarjeta) {
             </Link>
           </h3>
 
-          {/* Especificaciones clave */}
-          <div className="mt-4 pt-3 border-t border-zinc-100 grid grid-cols-3 gap-2 text-xs">
-            <div className="flex flex-col items-center text-center p-2 rounded-lg bg-zinc-100/80">
-              <Zap className="w-3.5 h-3.5 text-[#FAAE34] mb-1" />
-              <span className="text-zinc-500 font-medium text-[10px]">Potencia</span>
-              <span className="font-bold text-[#21272A]">{maquinaria.potenciaHp} HP</span>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 rounded-lg bg-zinc-100/80">
-              <Scale className="w-3.5 h-3.5 text-[#FAAE34] mb-1" />
-              <span className="text-zinc-500 font-medium text-[10px]">Peso</span>
-              <span className="font-bold text-[#21272A]">
-                {(maquinaria.pesoOperativoKg / 1000).toFixed(1)} t
-              </span>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 rounded-lg bg-zinc-100/80">
-              <Layers className="w-3.5 h-3.5 text-[#FAAE34] mb-1" />
-              <span className="text-zinc-500 font-medium text-[10px]">Capacidad</span>
-              <span className="font-bold text-[#21272A] truncate max-w-full">
-                {maquinaria.capacidad}
-              </span>
-            </div>
+          {/* Especificaciones clave: solo las que tienen dato */}
+          <div className="mt-4 pt-3 border-t border-zinc-100 grid grid-flow-col auto-cols-fr gap-2 text-xs">
+            {maquinaria.potenciaHp > 0 && (
+              <div className="flex flex-col items-center text-center p-2 rounded-lg bg-zinc-100/80">
+                <Zap className="w-3.5 h-3.5 text-[#FAAE34] mb-1" />
+                <span className="text-zinc-500 font-medium text-[10px]">Potencia</span>
+                <span className="font-bold text-[#21272A]">{maquinaria.potenciaHp} HP</span>
+              </div>
+            )}
+            {maquinaria.pesoOperativoKg > 0 && (
+              <div className="flex flex-col items-center text-center p-2 rounded-lg bg-zinc-100/80">
+                <Scale className="w-3.5 h-3.5 text-[#FAAE34] mb-1" />
+                <span className="text-zinc-500 font-medium text-[10px]">Peso</span>
+                <span className="font-bold text-[#21272A]">{(maquinaria.pesoOperativoKg / 1000).toFixed(1)} t</span>
+              </div>
+            )}
+            {maquinaria.capacidad && (
+              <div className="flex flex-col items-center text-center p-2 rounded-lg bg-zinc-100/80">
+                <Layers className="w-3.5 h-3.5 text-[#FAAE34] mb-1" />
+                <span className="text-zinc-500 font-medium text-[10px]">Capacidad</span>
+                <span className="font-bold text-[#21272A] truncate max-w-full">{maquinaria.capacidad}</span>
+              </div>
+            )}
           </div>
         </div>
 
