@@ -1,6 +1,7 @@
 // src/app/equipos/page.tsx
 import React, { Suspense } from "react";
 import { Metadata } from "next";
+import { obtenerMaquinarias } from "@/lib/consultas/maquinarias";
 import { CatalogoEquipos } from "@/secciones/catalogo-equipos";
 
 export const metadata: Metadata = {
@@ -9,7 +10,11 @@ export const metadata: Metadata = {
     "Explore nuestra flota disponible de excavadoras, cargadores frontales, tractores de oruga y rodillos compactadores para alquiler en el Perú.",
 };
 
-export default function PaginaEquipos() {
+export const revalidate = 3600;
+
+export default async function PaginaEquipos() {
+  const equipos = await obtenerMaquinarias();
+
   return (
     <Suspense
       fallback={
@@ -23,7 +28,7 @@ export default function PaginaEquipos() {
         </div>
       }
     >
-      <CatalogoEquipos />
+      <CatalogoEquipos equipos={equipos} />
     </Suspense>
   );
 }

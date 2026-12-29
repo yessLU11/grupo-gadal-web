@@ -6,7 +6,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { EncabezadoSeccion } from "@/components/EncabezadoSeccion";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { LISTA_MAQUINARIAS } from "@/lib/datos-mock";
+import type { Maquinaria } from "@/types";
 import { TarjetaMaquinaria } from "@/components/TarjetaMaquinaria";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,7 +21,7 @@ import {
   Truck
 } from "lucide-react";
 
-export function CatalogoEquipos() {
+export function CatalogoEquipos({ equipos }: { equipos: Maquinaria[] }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -75,7 +75,7 @@ export function CatalogoEquipos() {
 
   // Filtrado de equipos
   const equiposFiltrados = useMemo(() => {
-    return LISTA_MAQUINARIAS.filter((equipo) => {
+    return equipos.filter((equipo) => {
       const coincideSector =
         sectorActual === "todos" || equipo.sector === sectorActual;
       const coincideTipo =
@@ -89,7 +89,7 @@ export function CatalogoEquipos() {
 
       return coincideSector && coincideTipo && coincideBusqueda;
     });
-  }, [sectorActual, tipoActual, busquedaActual]);
+  }, [equipos, sectorActual, tipoActual, busquedaActual]);
 
   const hayFiltrosActivos =
     sectorActual !== "todos" || tipoActual !== "todos" || busquedaActual !== "";
