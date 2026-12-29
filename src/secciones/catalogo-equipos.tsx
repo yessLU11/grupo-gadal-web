@@ -39,23 +39,13 @@ export function CatalogoEquipos({ equipos }: { equipos: Maquinaria[] }) {
   const tipoActual = searchParams.get("tipo") || "todos";
   const busquedaActual = searchParams.get("busqueda") || "";
 
-  // Opciones únicas disponibles
-  const sectores = [
+  // Las opciones salen de los equipos publicados
+  const opciones = (valores: string[]) => [
     "todos",
-    "Minería",
-    "Construcción",
-    "Movimiento de Tierras",
-    "Obras Viales"
+    ...[...new Set(valores.filter(Boolean))].sort((x, y) => x.localeCompare(y, "es")),
   ];
-  const tipos = [
-    "todos",
-    "Excavadoras",
-    "Cargadores Frontales",
-    "Tractores",
-    "Rodillos",
-    "Retroexcavadoras",
-    "Volquetes"
-  ];
+  const sectores = opciones(equipos.map((e) => e.sector));
+  const tipos = opciones(equipos.map((e) => e.categoria));
 
   // Actualizar parámetros de búsqueda en la URL
   const actualizarFiltro = (clave: string, valor: string) => {
