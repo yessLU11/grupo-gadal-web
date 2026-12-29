@@ -1,4 +1,4 @@
-// src/app/equipos/[slug]/page.tsx
+// src/app/(publico)/equipos/[slug]/page.tsx
 import React from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";

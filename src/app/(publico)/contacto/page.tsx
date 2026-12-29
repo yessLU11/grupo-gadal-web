@@ -1,4 +1,4 @@
-// src/app/contacto/page.tsx
+// src/app/(publico)/contacto/page.tsx
 import React from "react";
 import { Metadata } from "next";
 import { SeccionContacto } from "@/secciones/formulario-contacto";
