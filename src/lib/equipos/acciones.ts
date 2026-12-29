@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { exigirRol } from "@/lib/auth/exigir-rol";
 import { createClient } from "@/lib/supabase/server";
+import { aFila } from "./conversion";
 import { esquemaEquipo } from "./esquema";
 
 export type Resultado = { ok: true; aviso?: string } | { ok: false; mensaje: string };
@@ -57,4 +58,40 @@ export async function cambiarVisibilidad(id: unknown, activo: unknown): Promise<
   await exigirRol(["admin"]);
   if (typeof activo !== "boolean") return { ok: false, mensaje: "Dato no válido." };
   return actualizar(id, { activo });
+}
+
+type ResultadoGuardar =
+  | { ok: true; id: string }
+  | { ok: false; mensaje: string; campo?: "slug" | "codigo" };
+
+// id null = equipo nuevo
+export async function guardarEquipo(id: unknown, datos: unknown): Promise<ResultadoGuardar> {
+  await exigirRol(["admin"]);
+
+  const validos = esquemaEquipo.safeParse(datos);
+  if (!validos.success) return { ok: false, mensaje: "Revisa los datos del formulario." };
+
+  const existente = id === null ? null : esquemaId.safeParse(id);
+  if (existente && !existente.success) return { ok: false, mensaje: SIN_CAMBIOS };
+
+  const fila = aFila(validos.data);
+  const supabase = await createClient();
+  const tabla = supabase.from("maquinarias");
+  const { data, error } = existente
+    ? await tabla.update(fila).eq("id", existente.data).select("id")
+    : // Los equipos nuevos nacen ocultos
+      await tabla.insert({ ...fila, activo: false }).select("id");
+
+  if (error) {
+    if (error.code === "23505") {
+      const campo = error.message.includes("codigo") ? "codigo" : "slug";
+      return { ok: false, campo, mensaje: `Ya hay otro equipo con ese ${campo === "codigo" ? "código" : "slug"}.` };
+    }
+    console.error("No se pudo guardar el equipo:", error.message);
+    return { ok: false, mensaje: "No se pudo guardar. Inténtalo de nuevo." };
+  }
+  if (data.length === 0) return { ok: false, mensaje: SIN_CAMBIOS };
+
+  revalidarSitio();
+  return { ok: true, id: data[0].id };
 }
