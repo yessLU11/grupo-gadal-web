@@ -1,4 +1,4 @@
-// src/app/proyectos/page.tsx
+// src/app/(publico)/proyectos/page.tsx
 import React from "react";
 import { Metadata } from "next";
 import { ProyectosSeccion } from "@/secciones/proyectos-seccion";

@@ -1,4 +1,4 @@
-// src/app/equipos/page.tsx
+// src/app/(publico)/equipos/page.tsx
 import React, { Suspense } from "react";
 import { Metadata } from "next";
 import { obtenerMaquinarias } from "@/lib/consultas/maquinarias";

@@ -1,4 +1,4 @@
-// src/app/carrito/page.tsx
+// src/app/(publico)/carrito/page.tsx
 import React from "react";
 import { Metadata } from "next";
 import { CarritoCotizacion } from "@/secciones/carrito-cotizacion";

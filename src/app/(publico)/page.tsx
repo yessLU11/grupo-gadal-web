@@ -1,4 +1,4 @@
-// src/app/page.tsx
+// src/app/(publico)/page.tsx
 import { obtenerMaquinarias } from "@/lib/consultas/maquinarias";
 import { HeroInicio } from "@/secciones/hero-inicio";
 import { ServiciosInicio } from "@/secciones/servicios-inicio";
