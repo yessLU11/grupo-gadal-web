@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { exigirRol } from "@/lib/auth/exigir-rol";
 import { createClient } from "@/lib/supabase/server";
@@ -156,4 +157,40 @@ export async function guardarFotos(id: unknown, fotos: unknown): Promise<Resulta
     };
   }
   return resultado;
+}
+
+// Borra la fila y después todo lo que haya en su carpeta, incluidos huérfanos
+export async function eliminarEquipo(id: unknown): Promise<Resultado> {
+  await exigirRol(["admin"]);
+
+  const equipo = esquemaId.safeParse(id);
+  if (!equipo.success) return { ok: false, mensaje: SIN_CAMBIOS };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("maquinarias")
+    .delete()
+    .eq("id", equipo.data)
+    .select("id");
+
+  if (error) {
+    console.error("No se pudo eliminar el equipo:", error.message);
+    return { ok: false, mensaje: "No se pudo eliminar. Inténtalo de nuevo." };
+  }
+  if (data.length === 0) {
+    return { ok: false, mensaje: "No se eliminó: el equipo ya no existe o no tienes permiso." };
+  }
+
+  const archivos = supabase.storage.from(BUCKET);
+  const lista = await archivos.list(equipo.data, { limit: 1000 });
+  let limpio = !lista.error;
+  if (lista.data?.length) {
+    const rutas = lista.data.map((archivo) => `${equipo.data}/${archivo.name}`);
+    const borrado = await archivos.remove(rutas);
+    limpio = !borrado.error && borrado.data.length === rutas.length;
+  }
+
+  revalidarSitio();
+  // Se redirige desde aquí porque la página del equipo ya no existe
+  redirect(`/admin/equipos?eliminado=${limpio ? "ok" : equipo.data}`);
 }

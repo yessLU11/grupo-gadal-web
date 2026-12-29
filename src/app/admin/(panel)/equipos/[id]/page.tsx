@@ -6,6 +6,7 @@ import { aFormulario } from "@/lib/equipos/conversion";
 import { SECTORES_SUGERIDOS } from "@/lib/equipos/esquema";
 import { FormularioEquipo } from "../formulario-equipo";
 import { GestorFotos } from "../gestor-fotos";
+import { EliminarEquipo } from "../eliminar-equipo";
 
 export default async function PaginaEquipo({
   params,
@@ -53,6 +54,9 @@ export default async function PaginaEquipo({
         tipos={tipos}
         sectores={[...new Set([...SECTORES_SUGERIDOS, ...sectores])]}
       />
+      {!soloLectura && (
+        <EliminarEquipo id={equipo.id} nombre={equipo.nombre} activo={equipo.activo} />
+      )}
     </div>
   );
 }
