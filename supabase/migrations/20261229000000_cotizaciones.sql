@@ -200,9 +200,9 @@ FROM (VALUES
     ('anon NO lee precio_dia',
         NOT has_column_privilege('anon', 'public.maquinarias', 'precio_dia', 'SELECT')),
     ('anon lee las 22 columnas del catálogo', (
-        SELECT count(*) = 22 FROM information_schema.columns
-        WHERE table_schema = 'public' AND table_name = 'maquinarias'
-          AND has_column_privilege('anon', 'public.maquinarias', column_name::text, 'SELECT'))),
+        SELECT count(*) = 22 FROM pg_attribute
+        WHERE attrelid = 'public.maquinarias'::regclass AND attnum > 0 AND NOT attisdropped
+          AND has_column_privilege('anon', attrelid, attnum, 'SELECT'))),
     ('anon ejecuta codigo_de_cotizacion',
         has_function_privilege('anon', 'public.codigo_de_cotizacion(uuid)', 'EXECUTE'))
 ) AS t (comprobacion, ok);
