@@ -6,6 +6,7 @@ import { exigirRol } from "@/lib/auth/exigir-rol";
 import { createClient } from "@/lib/supabase/server";
 import { aFila } from "./conversion";
 import { esquemaEquipo } from "./esquema";
+import { BUCKET, MAXIMO_FOTOS, rutaEnStorage } from "./rutas-fotos";
 
 export type Resultado = { ok: true; aviso?: string } | { ok: false; mensaje: string };
 
@@ -94,4 +95,65 @@ export async function guardarEquipo(id: unknown, datos: unknown): Promise<Result
 
   revalidarSitio();
   return { ok: true, id: data[0].id };
+}
+
+const esquemaFotos = z.object({
+  galeria: z.array(z.string().min(1).max(500)).max(MAXIMO_FOTOS),
+  principal: z.string().nullable(),
+});
+
+// Las fotos ya están subidas: aquí se guarda el orden y se borran las retiradas
+export async function guardarFotos(id: unknown, fotos: unknown): Promise<Resultado> {
+  await exigirRol(["admin"]);
+
+  const equipo = esquemaId.safeParse(id);
+  const validas = esquemaFotos.safeParse(fotos);
+  if (!equipo.success || !validas.success) {
+    return { ok: false, mensaje: `No se pudieron guardar las fotos (máximo ${MAXIMO_FOTOS}).` };
+  }
+  const { galeria, principal } = validas.data;
+
+  const supabase = await createClient();
+  const { data: actual, error } = await supabase
+    .from("maquinarias")
+    .select("galeria, imagen_url")
+    .eq("id", equipo.data)
+    .maybeSingle();
+
+  if (error) {
+    console.error("No se pudieron leer las fotos:", error.message);
+    return { ok: false, mensaje: "No se pudo guardar. Inténtalo de nuevo." };
+  }
+  if (!actual) return { ok: false, mensaje: SIN_CAMBIOS };
+
+  const anteriores = new Set<string>(
+    [...(actual.galeria as string[]), actual.imagen_url as string | null].filter(
+      (url): url is string => !!url
+    )
+  );
+  const admitidas = galeria.every((url) => anteriores.has(url) || rutaEnStorage(url, equipo.data));
+  if (!admitidas || (galeria.length > 0 && !galeria.includes(principal ?? ""))) {
+    return { ok: false, mensaje: "Las fotos enviadas no son válidas." };
+  }
+
+  const resultado = await actualizar(equipo.data, {
+    galeria,
+    imagen_url: galeria.length > 0 ? principal : null,
+  });
+  if (!resultado.ok) return resultado;
+
+  const sobrantes = [...anteriores]
+    .filter((url) => !galeria.includes(url))
+    .map((url) => rutaEnStorage(url, equipo.data))
+    .filter((ruta): ruta is string => ruta !== null);
+  if (sobrantes.length === 0) return resultado;
+
+  const borrado = await supabase.storage.from(BUCKET).remove(sobrantes);
+  if (borrado.error || borrado.data.length < sobrantes.length) {
+    return {
+      ok: true,
+      aviso: `La foto se quitó del equipo, pero no se pudo borrar el archivo: ${sobrantes.join(", ")}`,
+    };
+  }
+  return resultado;
 }

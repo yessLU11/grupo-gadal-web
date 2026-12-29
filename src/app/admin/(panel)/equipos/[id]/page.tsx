@@ -5,6 +5,7 @@ import { listarSugerencias, obtenerEquipoPanel } from "@/lib/equipos/consultas-p
 import { aFormulario } from "@/lib/equipos/conversion";
 import { SECTORES_SUGERIDOS } from "@/lib/equipos/esquema";
 import { FormularioEquipo } from "../formulario-equipo";
+import { GestorFotos } from "../gestor-fotos";
 
 export default async function PaginaEquipo({
   params,
@@ -37,6 +38,13 @@ export default async function PaginaEquipo({
           Equipo creado y oculto. Ahora añade sus fotos.
         </p>
       )}
+      <GestorFotos
+        key={`fotos-${equipo.id}`}
+        id={equipo.id}
+        galeria={equipo.galeria}
+        principal={equipo.imagen_url}
+        soloLectura={soloLectura}
+      />
       <FormularioEquipo
         key={equipo.id}
         id={equipo.id}
