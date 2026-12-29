@@ -61,10 +61,10 @@ export function CarritoCotizacion() {
     );
   }
 
-  const manejarEnvioExitoso = (datos: DatosFormularioCotizacion) => {
-    const codigoGenerado = `GADAL-COT-${Math.floor(1000 + Math.random() * 9000)}`;
+  // Solo se llama si la solicitud quedó guardada
+  const manejarEnvioExitoso = (datos: DatosFormularioCotizacion, codigo: string) => {
     setDatosConfirmacion({
-      codigo: codigoGenerado,
+      codigo,
       datos,
       equipos: [...items],
     });
@@ -437,6 +437,11 @@ export function CarritoCotizacion() {
                 <div className="bg-white rounded-3xl border border-zinc-200/80 p-2 sm:p-4 shadow-xl">
                   <FormularioCotizacion
                     mostrarTipoOperacion={true}
+                    equipos={items.map((item) => ({
+                      id: item.maquinaria.id,
+                      nombre: item.maquinaria.nombre,
+                      cantidad: item.cantidad,
+                    }))}
                     alEnviarExitoso={manejarEnvioExitoso}
                     textoBoton="Generar Solicitud de Cotización Formal"
                   />
