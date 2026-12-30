@@ -185,7 +185,7 @@ export function CarritoCotizacion() {
                 SOLICITUD REGISTRADA
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#21272A] mt-1">
-                ¡Cotización Generada con Éxito!
+                ¡Solicitud recibida con éxito!
               </h1>
               <p className="text-xs sm:text-sm text-zinc-600 mt-2 font-normal max-w-md mx-auto">
                 {datosConfirmacion.yaRegistrada

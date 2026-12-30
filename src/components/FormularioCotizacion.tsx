@@ -67,7 +67,7 @@ export function FormularioCotizacion({
     nombresApellidos: "",
     razonSocial: "",
     pais: "Perú",
-    departamento: "Lima",
+    departamento: "",
     correo: "",
     codigoPais: "+51",
     celular: "",
@@ -337,6 +337,9 @@ export function FormularioCotizacion({
             {...register("departamento")}
             className="flex h-11 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAAE34]"
           >
+            <option value="" disabled>
+              Seleccione un departamento
+            </option>
             {LISTA_DEPARTAMENTOS_PERU.map((dep) => (
               <option key={dep} value={dep}>
                 {dep}
