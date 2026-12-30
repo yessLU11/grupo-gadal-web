@@ -1,10 +1,9 @@
 // src/components/FormularioCotizacion.tsx
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import {
   LISTA_DEPARTAMENTOS_PERU,
   LISTA_PAISES
@@ -12,103 +11,143 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Send, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Send, CheckCircle2, ShieldCheck, MessageCircle } from "lucide-react";
+import { DATOS_EMPRESA } from "@/lib/constantes-empresa";
+import { crearCotizacion, type ResultadoEnvio } from "@/lib/cotizaciones/acciones";
+import {
+  descartarBorrador,
+  guardarBorrador,
+  idDeSolicitud,
+  leerBorrador,
+} from "@/lib/cotizaciones/borrador";
+import {
+  AVISO_YA_REGISTRADA,
+  TEXTO_PRIVACIDAD,
+  esquemaCotizacion,
+  type DatosFormularioCotizacion,
+} from "@/lib/validaciones/cotizacion";
 
-export const esquemaCotizacion = z
-  .object({
-    tipoDocumento: z.enum(["RUC", "DNI"]),
-    numeroDocumento: z
-      .string()
-      .min(8, "El documento debe tener al menos 8 caracteres")
-      .max(11, "El documento no puede exceder 11 caracteres"),
-    nombresApellidos: z
-      .string()
-      .min(3, "Ingrese sus nombres y apellidos completos"),
-    razonSocial: z.string().optional(),
-    pais: z.string().min(1, "Seleccione el país"),
-    departamento: z.string().min(1, "Seleccione el departamento del proyecto"),
-    correo: z
-      .string()
-      .email("Ingrese un correo electrónico corporativo válido"),
-    codigoPais: z.string().min(1, "Seleccione código de país"),
-    celular: z
-      .string()
-      .min(9, "Ingrese al menos 9 dígitos de celular")
-      .regex(/^[0-9]+$/, "Solo se permiten dígitos numéricos"),
-    tipoOperacion: z.literal("Alquiler"),
-    tipoMaquinaria: z.string().optional(),
-    equipoAdicional: z.string().optional(),
-    mensaje: z.string().optional(),
-  })
-  .refine(
-    (datos) => {
-      if (datos.tipoDocumento === "RUC") {
-        return Boolean(datos.razonSocial && datos.razonSocial.trim().length >= 3);
-      }
-      return true;
-    },
-    {
-      message: "La razón social es obligatoria al seleccionar RUC",
-      path: ["razonSocial"],
-    }
-  );
+export type { DatosFormularioCotizacion };
 
-export type DatosFormularioCotizacion = z.infer<typeof esquemaCotizacion>;
+export interface EquipoSolicitado {
+  id: string;
+  nombre: string;
+  cantidad: number;
+}
 
 interface PropsFormulario {
   mostrarTipoOperacion?: boolean;
   maquinariaPreseleccionada?: string;
-  alEnviarExitoso?: (datos: DatosFormularioCotizacion) => void;
+  // Con equipos, la solicitud es del carrito
+  equipos?: EquipoSolicitado[];
+  alEnviarExitoso?: (
+    datos: DatosFormularioCotizacion,
+    codigo: string,
+    yaRegistrada: boolean
+  ) => void;
   textoBoton?: string;
 }
 
 export function FormularioCotizacion({
   mostrarTipoOperacion = false,
   maquinariaPreseleccionada,
+  equipos,
   alEnviarExitoso,
   textoBoton = "Solicitar Cotización Formal",
 }: PropsFormulario) {
+  const origen = equipos ? "carrito" : "contacto";
+  const [enviada, setEnviada] = useState<{ codigo: string; yaRegistrada: boolean } | null>(null);
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const enviando = useRef(false);
+  const trampa = useRef<HTMLInputElement>(null);
+
+  const valoresIniciales: DatosFormularioCotizacion = {
+    tipoDocumento: "RUC",
+    numeroDocumento: "",
+    nombresApellidos: "",
+    razonSocial: "",
+    pais: "Perú",
+    departamento: "",
+    correo: "",
+    codigoPais: "+51",
+    celular: "",
+    tipoOperacion: "Alquiler",
+    tipoMaquinaria: maquinariaPreseleccionada || "",
+    equipoAdicional: "",
+    mensaje: "",
+    aceptaPrivacidad: false,
+  };
+
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    getValues,
     reset,
-    formState: { errors, isSubmitting, isSubmitSuccessful },
+    formState: { errors, isSubmitting },
   } = useForm<DatosFormularioCotizacion>({
     resolver: zodResolver(esquemaCotizacion),
-    defaultValues: {
-      tipoDocumento: "RUC",
-      numeroDocumento: "",
-      nombresApellidos: "",
-      razonSocial: "",
-      pais: "Perú",
-      departamento: "Lima",
-      correo: "",
-      codigoPais: "+51",
-      celular: "",
-      tipoOperacion: "Alquiler",
-      tipoMaquinaria: maquinariaPreseleccionada || "",
-      equipoAdicional: "",
-      mensaje: "",
-    },
+    defaultValues: leerBorrador(origen) ?? valoresIniciales,
   });
+
+  // Conserva lo escrito aunque el formulario se desmonte
+  useEffect(() => {
+    const suscripcion = watch(() => guardarBorrador(origen, getValues()));
+    return () => suscripcion.unsubscribe();
+  }, [watch, getValues, origen]);
 
   const tipoDocumentoActual = watch("tipoDocumento");
   const tipoOperacionActual = watch("tipoOperacion");
 
   const alEnviar = async (datos: DatosFormularioCotizacion) => {
-    // Simular envío de datos
-    await new Promise((resolver) => setTimeout(resolver, 800));
+    // El botón deshabilitado no cubre dos envíos en el mismo instante
+    if (enviando.current) return;
+    enviando.current = true;
+    setErrorEnvio(null);
 
-    if (alEnviarExitoso) {
-      alEnviarExitoso(datos);
+    let resultado: ResultadoEnvio;
+    try {
+      resultado = await crearCotizacion({
+        id: idDeSolicitud(origen),
+        origen,
+        datos,
+        equipos: (equipos ?? []).map(({ id, cantidad }) => ({ id, cantidad })),
+        trampa: trampa.current?.value ?? "",
+      });
+    } catch {
+      resultado = {
+        ok: false,
+        motivo: "error",
+        mensaje: "No pudimos confirmar el envío. Revise su conexión e inténtelo de nuevo.",
+      };
+    }
+    enviando.current = false;
+
+    if (resultado.ok) {
+      if (alEnviarExitoso) {
+        descartarBorrador(origen);
+        alEnviarExitoso(datos, resultado.codigo, resultado.yaRegistrada === true);
+      } else {
+        setEnviada({ codigo: resultado.codigo, yaRegistrada: resultado.yaRegistrada === true });
+        // Primero limpiar: reset() vuelve a guardar el borrador
+        reset(valoresIniciales);
+        descartarBorrador(origen);
+      }
+    } else if (resultado.motivo === "no-publicados") {
+      const { ids } = resultado;
+      const nombres = (equipos ?? [])
+        .filter((e) => ids.includes(e.id.toLowerCase()))
+        .map((e) => `«${e.nombre}»`);
+      setErrorEnvio(
+        `Ya no está disponible en el catálogo: ${[...new Set(nombres)].join(", ")}. Quítelo de la lista y vuelva a enviar.`
+      );
     } else {
-      reset();
+      setErrorEnvio(resultado.mensaje);
     }
   };
 
-  if (isSubmitSuccessful && !alEnviarExitoso) {
+  if (enviada) {
     return (
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-8 text-center space-y-4">
         <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
@@ -118,12 +157,28 @@ export function FormularioCotizacion({
           ¡Solicitud enviada con éxito!
         </h3>
         <p className="text-emerald-700 text-sm max-w-md mx-auto">
-          Hemos recibido su requerimiento. Nuestro equipo comercial se comunicará
-          a la brevedad para enviarle la propuesta formal con tarifas y disponibilidad.
+          {enviada.yaRegistrada
+            ? AVISO_YA_REGISTRADA
+            : "Hemos recibido su requerimiento. Nuestro equipo comercial se comunicará a la brevedad para enviarle la propuesta formal con tarifas y disponibilidad."}
         </p>
+        <p className="text-emerald-900 text-sm">
+          Código de referencia:{" "}
+          <span className="font-mono text-lg font-black">{enviada.codigo}</span>
+        </p>
+        {enviada.yaRegistrada && (
+          <a
+            href={DATOS_EMPRESA.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mr-3 inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#20ba5a]"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Escribir por WhatsApp
+          </a>
+        )}
         <button
           type="button"
-          onClick={() => reset()}
+          onClick={() => setEnviada(null)}
           className="mt-4 px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-colors"
         >
           Enviar otra consulta
@@ -282,6 +337,9 @@ export function FormularioCotizacion({
             {...register("departamento")}
             className="flex h-11 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAAE34]"
           >
+            <option value="" disabled>
+              Seleccione un departamento
+            </option>
             {LISTA_DEPARTAMENTOS_PERU.map((dep) => (
               <option key={dep} value={dep}>
                 {dep}
@@ -408,6 +466,44 @@ export function FormularioCotizacion({
           {...register("mensaje")}
         />
       </div>
+
+      {/* Campo trampa contra bots: fuera de la pantalla y del foco */}
+      <div aria-hidden="true" className="absolute -left-[9999px]">
+        <label>
+          No completar
+          <input ref={trampa} type="text" name="gadal_referencia" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
+      {/* PENDIENTE DE APROBACIÓN LEGAL: ver TEXTO_PRIVACIDAD */}
+      <div>
+        <label className="flex items-start gap-3 text-sm text-zinc-700">
+          <input
+            type="checkbox"
+            {...register("aceptaPrivacidad")}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#FAAE34]"
+          />
+          <span>{TEXTO_PRIVACIDAD} *</span>
+        </label>
+        {errors.aceptaPrivacidad && (
+          <p className="text-red-600 text-xs mt-1">{errors.aceptaPrivacidad.message}</p>
+        )}
+      </div>
+
+      {errorEnvio && (
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 space-y-3">
+          <p>{errorEnvio}</p>
+          <a
+            href={DATOS_EMPRESA.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2 font-bold text-white hover:bg-[#20ba5a]"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Escribir por WhatsApp
+          </a>
+        </div>
+      )}
 
       {/* Botón de Envío */}
       <button
